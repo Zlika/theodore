@@ -4,6 +4,10 @@ Features
 --------
 * [49](https://github.com/Zlika/theodore/pull/49) Use libretro VFS (Virtual File System) interface for file access to be compatible with Android SAF (Storage Access Framework).
 
+Bug fixes
+--------
+* [#32](https://github.com/Zlika/theodore/issues/32): Fix wrong 6846 timer IRQ frequency (raster effects were scrolling and sound frequency was wrong).
+
 Build infrastructure
 --------------------
 * Replaced src/libretro-common directory with a git submodule pointing towards https://github.com/libretro/libretro-common/.
