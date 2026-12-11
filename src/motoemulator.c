@@ -126,6 +126,8 @@ static char MgetMo(unsigned short a);
 static void MputMo(unsigned short a, char c);
 static char MgetTo7(unsigned short a);
 static void MputTo7(unsigned short a, char c);
+static void Timerload(void);
+static void Timerirqflagclear(void);
 
 void (*selectVideoRam)(void);
 void (*selectRomBank)(void);
@@ -727,7 +729,7 @@ void Hardreset(void)
   InitPalette();
   Initprog();
   latch6846 = 65535;
-  timer6846 = 65535;
+  Timerload();
   sound = 0;
   mute = 0;
   penbutton = 0;
@@ -735,9 +737,34 @@ void Hardreset(void)
 }
 
 // Timer control /////////////////////////////////////////////////////////////
+// Charge le compteur du timer avec la valeur du latch.
+// Le compteur du 6846 compte (latch+1) tops d'horloge avant le debordement
+// (decompte de "latch" jusqu'a 0 inclus), cf. mesures sur machine reelle:
+// latch=831 -> periode de 832 cycles (13 lignes video) en mode direct
+// (TCR bit2=0), latch=12499 -> periode de (12499+1)*8 = 100000 cycles en mode
+// prescale (TCR bit2=1). Le compteur est memorise en huitiemes de top (<<3)
+// pour gerer les deux modes avec le meme decompte:
+// - prescale (TCR bit2=1): 1 top = 8 cycles -> decompte de 1 huitieme/cycle
+// - direct   (TCR bit2=0): 1 top = 1 cycle  -> decompte de 8 huitiemes/cycle
+static void Timerload(void)
+{
+  timer6846 = (latch6846 + 1) << 3;
+}
+
+// Remise a zero du flag d'interruption timer (CSR0) a la lecture du compteur.
+// Cf. datasheet du 6846: la lecture de TMSB ($E7C6) ou de TLSB ($E7C7) efface
+// CSR0. Sans cette remise a zero, le flag n'est pas acquitte par le programme
+// et l'interruption est reprise en double (frequence du son et position des
+// effets raster fausses).
+static void Timerirqflagclear(void)
+{
+  port[0x00] &= 0xfe;
+  if((port[0x00] & 0x07) == 0) {port[0x00] &= 0x7f; dc6809_irq = 0;}
+}
+
 static void Timercontrol(void)
 {
-  if(port[0x05] & 0x01) timer6846 = latch6846 << 3;
+  if(port[0x05] & 0x01) Timerload();
 }
 
 // Execution n cycles processeur 6809 ////////////////////////////////////////
@@ -786,14 +813,21 @@ int Run(int ncyclesmax)
       if((port[0x00] & 0x07) == 0) {port[0x00] &= 0x7f; dc6809_irq = 0;}
       //countdown du timer 6846
       if((port[0x05] & 0x01) == 0) //timer enabled
-      {timer6846 -= (port[0x05] & 0x04) ? opcycles : opcycles << 3;} //countdown
-      //counter time out
-      if(timer6846 <= 5)
       {
-        timer_irqcount = 100;
-        timer6846 = latch6846 << 3; //reset counter
-        port[0x00] |= 0x81; //flag interruption timer et interruption composite
-        dc6809_irq = 1; //positionner le signal IRQ pour le processeur
+        timer6846 -= (port[0x05] & 0x04) ? opcycles : opcycles << 3; //countdown
+        //counter time out
+        if(timer6846 <= 0)
+        {
+          timer_irqcount = 100;
+          port[0x00] |= 0x81; //flag interruption timer et interruption composite
+          dc6809_irq = 1; //positionner le signal IRQ pour le processeur
+          //rechargement du compteur en conservant le depassement (timer6846 <= 0):
+          //sans cela la periode est allongee du temps jusqu'a la fin de
+          //l'instruction en cours, l'erreur s'accumule a chaque periode, la
+          //frequence est fausse et les interruptions derivent par rapport au
+          //balayage video (les effets raster deroulent au lieu d'etre stables).
+          do {timer6846 += (latch6846 + 1) << 3;} while(timer6846 <= 0);
+        }
       }
     }
   }
@@ -939,8 +973,9 @@ static char MgetTo(unsigned short a)
         //csr7 = composite interrupt flag (if at least one interrupt flag is set)
         case 0xe7c0: return((port[0]) ? (port[0] | 0x80) : 0);
         case 0xe7c3: return(port[0x03] | 0x80 | (penbutton << 1));
-        case 0xe7c6: return (timer6846 >> 11 & 0xff);
-        case 0xe7c7: return (timer6846 >> 3 & 0xff);
+        //lecture du compteur timer: RAZ du flag d'interruption timer (CSR0)
+        case 0xe7c6: Timerirqflagclear(); return (timer6846 >> 11 & 0xff);
+        case 0xe7c7: Timerirqflagclear(); return (timer6846 >> 3 & 0xff);
         case 0xe7ca: return (videolinenumber < 200) ? 0 : 2; //non, registre de controle PIA
         // Extension musique et jeux (Motorola 6821)
         //e7cc= registre de direction ou de donnees port A (6821 systeme)
@@ -1117,8 +1152,9 @@ static char MgetTo7(unsigned short a)
         // e7c7: Timer LSB
         case 0xe7c0: return((port[0]) ? (port[0] | 0x80) : 0);
         case 0xe7c3: return(port[0x03] | 0x80 | (penbutton << 1));
-        case 0xe7c6: return (timer6846 >> 11 & 0xff);
-        case 0xe7c7: return (timer6846 >> 3 & 0xff);
+        //lecture du compteur timer: RAZ du flag d'interruption timer (CSR0)
+        case 0xe7c6: Timerirqflagclear(); return (timer6846 >> 11 & 0xff);
+        case 0xe7c7: Timerirqflagclear(); return (timer6846 >> 3 & 0xff);
         // e7c8->e7cb: PIA 6821
         // e7c8: Data Register Port A (input keyboard matrix)
         // e7c9: Data Register Port B (output keyboard matrix)
