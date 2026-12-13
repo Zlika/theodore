@@ -101,6 +101,19 @@ RetroArch already uses lots of keyboard shortcuts for its own need that interfer
 
 The emulator can read the following file formats: *.fd and *.sap (floppy disks), *.k7 (tapes), *.m7/*.m5 and *.rom (cartridges).
 
+### :repeat: Multi-disk / multi-tape games
+
+For games distributed on several floppy disks or cassettes, create a `.m3u` text file listing the media files (one per line, relative or absolute paths) and load this file instead of the media files:
+```
+#EXTM3U
+#EXTINF:0,Disk 1 - boot
+blue-label_disk1.fd
+#EXTINF:0,Disk 2 - data
+blue-label_disk2.fd
+```
+When the game asks for the next disk/tape, open the frontend's disc control menu (in RetroArch: Quick Menu → "Disc Control"), eject the current media, select the next one in the list (or use "Load New Disc" to browse any file) and insert it.
+The labels of the `#EXTINF` lines (if any) are displayed in the disc selection menu.
+
 ### :computer: Thomson models
 
 By default, the core tries to guess the required Thomson model based on the name of the file loaded (e.g. saphir_to8.fd will switch to TO8, pulsar_mo5.k7 will switch to MO5 and so on). The fallback is to emulate a TO8 computer. Using the "Thomson model" option you can force the emulation of a particular model, or use "Auto" for the default "best guess" behavior.

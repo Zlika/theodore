@@ -101,6 +101,19 @@ RetroArch utilise beaucoup de raccourcis clavier, ce qui interfère avec l'émul
 
 L'émulateur peut lire les formats de fichiers suivants : *.fd et *.sap (disquettes), *.k7 (cassettes), *.m7/*.m5 et *.rom (cartouches).
 
+### :repeat: Jeux multi-disquettes / multi-cassettes
+
+Pour les jeux distribués sur plusieurs disquettes ou cassettes, créez un fichier texte `.m3u` listant les fichiers médias (un par ligne, chemins relatifs ou absolus) et chargez ce fichier à la place des fichiers médias :
+```
+#EXTM3U
+#EXTINF:0,Disquette 1 - démarrage
+blue-label_disk1.fd
+#EXTINF:0,Disquette 2 - données
+blue-label_disk2.fd
+```
+Quand le jeu demande le support suivant, ouvrez le menu de gestion des disques du frontend (sur RetroArch : Menu rapide → "Disc Control"), éjectez le média courant, sélectionnez le suivant dans la liste (ou utilisez "Load New Disc" pour parcourir n'importe quel fichier) et insérez-le.
+Les labels des lignes `#EXTINF` (s'ils existent) sont affichés dans le menu de sélection des disques.
+
 ### :computer: Modèles Thomson émulés
 
 Par défaut, l'émulateur essaye de déduire le modèle d'ordinateur à émuler en se basant sur le nom du fichier chargé (par exemple : saphir_to8.fd utilisera un TO8, pulsar_mo5.k7 utilisera un MO5, etc...). En dernier recours, un TO8 est émulé. En utilisant l'option "Thomson model", il est possible de forcer l'émulation d'un modèle particulier, ou d'utiliser l'option "Auto" décrite précédemment.

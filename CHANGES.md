@@ -2,6 +2,7 @@ Next version
 ===========
 Features
 --------
+* Add support for swapping media (floppy disks, tapes, cartridges) at runtime through the libretro disk control interface. Multi-disk / multi-tape games can be loaded with m3u playlists.
 * [49](https://github.com/Zlika/theodore/pull/49) Use libretro VFS (Virtual File System) interface for file access to be compatible with Android SAF (Storage Access Framework).
 
 Bug fixes
