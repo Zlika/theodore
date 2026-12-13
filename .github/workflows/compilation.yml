@@ -7,6 +7,15 @@ on:
     types: [run_build]
 
 jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Run non-regression tests
+        run: python3 tests/run_tests.py
+
   build-unix:
     runs-on: ${{ matrix.os }}
     strategy:
