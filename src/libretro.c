@@ -34,6 +34,7 @@
 #include "keymap.h"
 #include "logger.h"
 #include "sap.h"
+#include "media.h"
 #include "motoemulator.h"
 #include "video.h"
 #include "vkeyb/vkeyb.h"
@@ -213,6 +214,9 @@ void retro_init(void)
   environ_cb(RETRO_ENVIRONMENT_SET_PERFORMANCE_LEVEL, &level);
 
   environ_cb(RETRO_ENVIRONMENT_SET_INPUT_DESCRIPTORS, desc);
+
+  // Media swapping support (disk control interface)
+  media_init(environ_cb);
 
   Hardreset();
 #ifdef _3DS
@@ -749,7 +753,9 @@ static bool is_autostart_use_game_hash(void)
   return false;
 }
 
-// Load file with auto-detection of type based on the file extension.
+// Load a game file: mount the media, and trigger the autostart, autorun and
+// model auto-detection features (only done for the initial content, not when
+// swapping media at runtime).
 static bool load_file(const char *filename)
 {
   // On some systems (e.g. Nintendo Switch) it seems that it is not possible to open a file
@@ -758,28 +764,9 @@ static bool load_file(const char *filename)
   // without (immediately) closing it.
   autostart_init(filename, is_autostart_use_game_hash());
 
-  Media currentMedia = get_media_type(filename);
-  switch (currentMedia)
+  if (!media_mount(filename))
   {
-    case MEDIA_TAPE:
-      LoadTape(filename);
-      break;
-    case MEDIA_FLOPPY:
-      if (is_sap_file(filename))
-      {
-        LoadSap(filename);
-      }
-      else
-      {
-        LoadFd(filename);
-      }
-      break;
-    case MEDIA_CARTRIDGE:
-      LoadMemo(filename);
-      break;
-    default:
-      LOG_ERROR("Unknown file type for file %s.\n", filename);
-      return false;
+    return false;
   }
   check_automodel(filename);
   check_autorun();
@@ -822,7 +809,7 @@ bool retro_load_game(const struct retro_game_info *game)
   if (game && game->path)
   {
     LOG_INFO("Loading file %s.\n", game->path);
-    return load_file(game->path);
+    return media_load_content(game->path, load_file);
   }
   return true;
 }
@@ -839,9 +826,7 @@ bool retro_load_game_special(
 
 void retro_unload_game(void)
 {
-  UnloadTape();
-  UnloadFloppy();
-  UnloadMemo();
+  media_unload();
 }
 
 unsigned retro_get_region(void)
