@@ -19,10 +19,12 @@
 /* Suites under test (add your new suites here) */
 extern const test_suite_t disk_control_suite;
 extern const test_suite_t emulator_suite;
+extern const test_suite_t multi_media_suite;
 
 static const test_suite_t *all_suites[] = {
   &disk_control_suite,
   &emulator_suite,
+  &multi_media_suite,
   NULL
 };
 

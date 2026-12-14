@@ -3,6 +3,7 @@ Next version
 Features
 --------
 * Add support for swapping media (floppy disks, tapes, cartridges) at runtime through the libretro disk control interface. Multi-disk / multi-tape games can be loaded with m3u playlists.
+* [#38](https://github.com/Zlika/theodore/issues/38): Add support for games needing several media types at the same time (e.g. a Memo7 cartridge plus a tape): the machine now has one slot per media type and an m3u playlist can mix cartridge, tape and floppy files.
 * Add a non-regression test suite (Linux only): run "python3 tests/run_tests.py" or let the CI job run it.
 * [49](https://github.com/Zlika/theodore/pull/49) Use libretro VFS (Virtual File System) interface for file access to be compatible with Android SAF (Storage Access Framework).
 

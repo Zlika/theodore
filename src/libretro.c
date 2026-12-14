@@ -716,14 +716,33 @@ bool retro_unserialize(const void *data, size_t size)
   return true;
 }
 
-static void check_automodel(const char *filename)
+// Auto-detection of the model from the media file names. The primary file is
+// checked first (its result is applied even if empty, preserving the legacy
+// "default model" behavior), then the companion files (e.g. a Memo7 cartridge
+// accompanying a tape): the first detected model is applied.
+static void check_automodel(const char *filename,
+    const char *const *companion_files, size_t nb_companion_files)
 {
   struct retro_variable var = {0, 0};
+  size_t i;
 
   var.key = PACKAGE_NAME"_rom";
   if (environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && (strcmp(var.value, "Auto") == 0))
   {
-    change_model(autodetect_model(filename));
+    const char *model = autodetect_model(filename);
+    change_model(model);
+    if (model[0] == '\0')
+    {
+      for (i = 0; i < nb_companion_files; i++)
+      {
+        model = autodetect_model(companion_files[i]);
+        if (model[0] != '\0')
+        {
+          change_model(model);
+          return;
+        }
+      }
+    }
   }
 }
 
@@ -753,22 +772,35 @@ static bool is_autostart_use_game_hash(void)
   return false;
 }
 
-// Load a game file: mount the media, and trigger the autostart, autorun and
-// model auto-detection features (only done for the initial content, not when
-// swapping media at runtime).
-static bool load_file(const char *filename)
+// Load a game file: mount the primary media and the companion media (one per
+// other media type, e.g. a Memo7 cartridge needed by a tape game), and
+// trigger the autostart, autorun and model auto-detection features (only done
+// for the initial content, not when swapping media at runtime).
+// Note: the model change must be done BEFORE mounting the cartridge, as
+// changing the model (re)loads the Basic 1 cartridge on TO7/TO7/70.
+static bool load_file(const char *filename,
+    const char *const *companion_files, size_t nb_companion_files)
 {
+  size_t i;
   // On some systems (e.g. Nintendo Switch) it seems that it is not possible to open a file
   // that is already opened. As autostart_init() opens the file to read its header before
   // closing it, it must be called BEFORE the LoadXxx() functions that open the file
   // without (immediately) closing it.
   autostart_init(filename, is_autostart_use_game_hash());
 
+  check_automodel(filename, companion_files, nb_companion_files);
+
   if (!media_mount(filename))
   {
     return false;
   }
-  check_automodel(filename);
+  for (i = 0; i < nb_companion_files; i++)
+  {
+    if (!media_mount(companion_files[i]))
+    {
+      return false;
+    }
+  }
   check_autorun();
   return true;
 }
