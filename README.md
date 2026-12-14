@@ -114,6 +114,16 @@ blue-label_disk2.fd
 When the game asks for the next disk/tape, open the frontend's disc control menu (in RetroArch: Quick Menu → "Disc Control"), eject the current media, select the next one in the list (or use "Load New Disc" to browse any file) and insert it.
 The labels of the `#EXTINF` lines (if any) are displayed in the disc selection menu.
 
+Some games also need several media types at the same time, e.g. a Memo7 cartridge (replacing the BASIC cartridge) plus a tape. Create a `.m3u` file listing all the media files: the first one is used as the "main" media (autostart) and the first file of each other media type is automatically loaded in the corresponding slot of the machine (cartridge, tape recorder, floppy disk drive):
+```
+#EXTM3U
+#EXTINF:0,Game tape
+enigmatika.k7
+#EXTINF:0,Memo7 cartridge
+memo7.rom
+```
+Ejecting/inserting a media in the disc control menu only affects the slot of the selected media type: swapping the tape does not eject the cartridge and vice-versa.
+
 ### :computer: Thomson models
 
 By default, the core tries to guess the required Thomson model based on the name of the file loaded (e.g. saphir_to8.fd will switch to TO8, pulsar_mo5.k7 will switch to MO5 and so on). The fallback is to emulate a TO8 computer. Using the "Thomson model" option you can force the emulation of a particular model, or use "Auto" for the default "best guess" behavior.

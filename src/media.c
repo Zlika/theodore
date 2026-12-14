@@ -20,6 +20,8 @@
 /* Media management: tray of media files (floppy disks, tapes, cartridges),
  * loading of the content (single file or m3u playlist) and support for
  * swapping media at runtime through libretro's disk control interface.
+ * The emulated machine has one slot per media type: one media of each type
+ * can be inserted at the same time (e.g. a Memo7 cartridge plus a tape).
  * See media.h for the public interface.
 */
 
@@ -50,8 +52,9 @@ static unsigned media_count = 0;
 static unsigned media_index = 0;
 // True when the tray is open (media ejected)
 static bool media_ejected = false;
-// Type of the media currently inserted in the emulated machine
-static Media mounted_media = NO_MEDIA;
+// True when a media of the given type is currently inserted in the emulated
+// machine (indexed by the Media enum)
+static bool media_inserted[] = { false, false, false, false };
 // Initial media requested by the frontend (via set_initial_image),
 // to be validated when the content is loaded
 static unsigned initial_media_index = 0;
@@ -102,40 +105,50 @@ static void clear_initial_image(void)
   initial_media_index = 0;
 }
 
-// Unloads the media currently inserted in the emulated machine (if any).
-// Note: unloading a cartridge resets the machine (the Memo7 cartridge
-// contains the boot code), unloading a floppy disk or a tape does not.
-static void unload_mounted_media(void)
+// Unloads the media of the given type currently inserted in the emulated
+// machine (if any). Note: unloading a cartridge resets the machine (the
+// Memo7 cartridge contains the boot code), unloading a floppy disk or a
+// tape does not.
+static void unload_slot(Media type)
 {
-  switch (mounted_media)
+  switch (type)
   {
     case MEDIA_FLOPPY:
+      if (!media_inserted[type]) return;
+      LOG_INFO("Unloading floppy disk.\n");
       UnloadFloppy();
       break;
     case MEDIA_TAPE:
+      if (!media_inserted[type]) return;
+      LOG_INFO("Unloading tape.\n");
       UnloadTape();
       break;
     case MEDIA_CARTRIDGE:
+      if (!media_inserted[type]) return;
+      LOG_INFO("Unloading cartridge.\n");
       UnloadMemo();
       break;
     default:
-      break;
+      return;
   }
-  mounted_media = NO_MEDIA;
+  media_inserted[type] = false;
 }
 
 // Mount a media file (floppy disk, tape or cartridge) with auto-detection of
 // its type based on the file extension. Returns false if the file type is
-// unknown. Does not trigger the autostart/autorun features.
+// unknown. Only the media of the same type is replaced: the media of the
+// other types stay inserted. Does not trigger the autostart/autorun features.
 bool media_mount(const char *filename)
 {
   Media currentMedia = get_media_type(filename);
   switch (currentMedia)
   {
     case MEDIA_TAPE:
+      unload_slot(MEDIA_TAPE);
       LoadTape(filename);
       break;
     case MEDIA_FLOPPY:
+      unload_slot(MEDIA_FLOPPY);
       if (is_sap_file(filename))
       {
         LoadSap(filename);
@@ -146,13 +159,15 @@ bool media_mount(const char *filename)
       }
       break;
     case MEDIA_CARTRIDGE:
+      unload_slot(MEDIA_CARTRIDGE);
       LoadMemo(filename);
       break;
     default:
       LOG_ERROR("Unknown file type for file %s.\n", filename);
       return false;
   }
-  mounted_media = currentMedia;
+  media_inserted[currentMedia] = true;
+  LOG_INFO("Mounting media file %s.\n", filename);
   return true;
 }
 
@@ -164,8 +179,12 @@ static bool disk_set_eject_state(bool ejected)
   media_ejected = ejected;
   if (ejected)
   {
-    // Tray opened: unload the media currently inserted in the machine
-    unload_mounted_media();
+    // Tray opened: unload the media of the selected slot's type. The media
+    // of the other types (if any) stay inserted in the machine.
+    if ((media_index < media_count) && (media_paths[media_index] != NULL))
+    {
+      unload_slot(get_media_type(media_paths[media_index]));
+    }
     LOG_INFO("Media tray opened.\n");
   }
   else if ((media_index < media_count) && (media_paths[media_index] != NULL))
@@ -208,6 +227,7 @@ static unsigned disk_get_num_images(void)
 
 static bool disk_replace_image_index(unsigned index, const struct retro_game_info *info)
 {
+  Media previous_type;
   if (index >= MAX_MEDIA) return false;
 
   if ((info == NULL) || (info->path == NULL))
@@ -242,6 +262,10 @@ static bool disk_replace_image_index(unsigned index, const struct retro_game_inf
   {
     return false;
   }
+  // Type of the media currently in that tray slot: if it is the one inserted
+  // in the machine (tray closed, live swap), its slot must be unloaded before
+  // mounting the new media (which may be of a different type).
+  previous_type = (media_paths[index] != NULL) ? get_media_type(media_paths[index]) : NO_MEDIA;
   free(media_paths[index]);
   media_paths[index] = dup_string(info->path);
   free(media_labels[index]);
@@ -252,6 +276,7 @@ static bool disk_replace_image_index(unsigned index, const struct retro_game_inf
   if (!media_ejected && (index == media_index) && (media_paths[index] != NULL))
   {
     LOG_INFO("Replacing inserted media with %s.\n", info->path);
+    if (previous_type != NO_MEDIA) unload_slot(previous_type);
     media_mount(info->path);
   }
   return true;
@@ -313,8 +338,17 @@ void media_init(retro_environment_t environ_cb)
 bool media_load_content(const char *path, media_initial_loader_t initial_loader)
 {
   unsigned int insert_index = 0;
+  // Companion media to mount at startup: one file per media type different
+  // from the primary one (at most: floppy, tape and cartridge minus primary).
+  const char *companion_files[3];
+  size_t nb_companion_files = 0;
 
+  // Clean slate: remove the media of the previous content and unload all
+  // the media currently inserted in the machine.
   clear_tray();
+  unload_slot(MEDIA_TAPE);
+  unload_slot(MEDIA_FLOPPY);
+  unload_slot(MEDIA_CARTRIDGE);
 
   if (m3u_file_is_m3u(path))
   {
@@ -366,18 +400,60 @@ bool media_load_content(const char *path, media_initial_loader_t initial_loader)
 
   clear_initial_image();
 
+  // Select the companion media: the first media file of each type different
+  // from the primary one. They are mounted (without the game start features)
+  // after the primary media, e.g. a game needing a Memo7 cartridge plus a
+  // tape can be launched from an m3u playlist containing both files.
+  if (media_paths[insert_index] != NULL)
+  {
+    Media primary_type = get_media_type(media_paths[insert_index]);
+    unsigned int i;
+    size_t j;
+    for (i = 0; i < media_count; i++)
+    {
+      Media type;
+      bool already_selected = false;
+      if ((i == insert_index) || (media_paths[i] == NULL)) continue;
+      type = get_media_type(media_paths[i]);
+      if ((type == NO_MEDIA) || (type == primary_type)) continue;
+      for (j = 0; j < nb_companion_files; j++)
+      {
+        if (get_media_type(companion_files[j]) == type)
+        {
+          already_selected = true;
+          break;
+        }
+      }
+      if (!already_selected && (nb_companion_files < sizeof(companion_files) / sizeof(companion_files[0])))
+      {
+        companion_files[nb_companion_files++] = media_paths[i];
+      }
+    }
+  }
+
   // Insert the selected media and load it with the game start features
   // (or without any feature if the caller did not provide a loader).
   if (initial_loader != NULL)
   {
-    if (!initial_loader(media_paths[insert_index]))
+    if (!initial_loader(media_paths[insert_index], companion_files, nb_companion_files))
     {
       return false;
     }
   }
-  else if (!media_mount(media_paths[insert_index]))
+  else
   {
-    return false;
+    size_t i;
+    if (!media_mount(media_paths[insert_index]))
+    {
+      return false;
+    }
+    for (i = 0; i < nb_companion_files; i++)
+    {
+      if (!media_mount(companion_files[i]))
+      {
+        return false;
+      }
+    }
   }
   media_index = insert_index;
   media_ejected = false;
@@ -386,10 +462,9 @@ bool media_load_content(const char *path, media_initial_loader_t initial_loader)
 
 void media_unload(void)
 {
-  UnloadTape();
-  UnloadFloppy();
-  UnloadMemo();
-  mounted_media = NO_MEDIA;
+  unload_slot(MEDIA_TAPE);
+  unload_slot(MEDIA_FLOPPY);
+  unload_slot(MEDIA_CARTRIDGE);
   clear_tray();
   clear_initial_image();
 }

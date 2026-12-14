@@ -114,6 +114,16 @@ blue-label_disk2.fd
 Quand le jeu demande le support suivant, ouvrez le menu de gestion des disques du frontend (sur RetroArch : Menu rapide → "Disc Control"), éjectez le média courant, sélectionnez le suivant dans la liste (ou utilisez "Load New Disc" pour parcourir n'importe quel fichier) et insérez-le.
 Les labels des lignes `#EXTINF` (s'ils existent) sont affichés dans le menu de sélection des disques.
 
+Certains jeux nécessitent également plusieurs types de médias en même temps, par exemple une cartouche Memo 7 (à la place de la cartouche BASIC) et une cassette. Créez un fichier `.m3u` listant tous les fichiers médias : le premier sert de média "principal" (autostart) et le premier fichier de chaque autre type de média est automatiquement chargé dans l'emplacement correspondant de la machine (connecteur cartouche, magnétophone, lecteur de disquettes) :
+```
+#EXTM3U
+#EXTINF:0,Cassette du jeu
+enigmatika.k7
+#EXTINF:0,Cartouche Memo 7
+memo7.rom
+```
+L'éjection/insertion d'un média dans le menu de gestion des disques n'affecte que l'emplacement du type de média sélectionné : changer la cassette n'éjecte pas la cartouche et réciproquement.
+
 ### :computer: Modèles Thomson émulés
 
 Par défaut, l'émulateur essaye de déduire le modèle d'ordinateur à émuler en se basant sur le nom du fichier chargé (par exemple : saphir_to8.fd utilisera un TO8, pulsar_mo5.k7 utilisera un MO5, etc...). En dernier recours, un TO8 est émulé. En utilisant l'option "Thomson model", il est possible de forcer l'émulation d'un modèle particulier, ou d'utiliser l'option "Auto" décrite précédemment.
