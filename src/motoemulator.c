@@ -402,8 +402,8 @@ static void selectRamBankTo(void)
 
 static void selectRamBankMo6(void)
 {
-  int nrampage; // RAM page number
-  nrampage = port[0x25] & 0x1f;
+  int nrampage; // RAM page number (0-7 sur MO6 128K)
+  nrampage = port[0x25] & 0x07;
   rambank = ram - 0x6000 + (nrampage << 14);
 }
 
@@ -479,6 +479,18 @@ static void selectRomBankMo5(void)
 
 static void selectRomBankMo6(void)
 {
+  // Recouvrement de l'espace cartouche ($B000-$EFFF) par de la RAM (port $A7E6 bit 5)
+  if (port[0x26] & 0x20)
+  {
+    // Le Gate Array ne mappe pas ces 16 Ko dans l'ordre [RAMA | RAMB] : 
+    // il place la moitié basse de RAMB tout au début ($B000), 
+    // suivie de RAMA ($C000-$DFFF), puis de la moitié haute de RAMB ($E000).
+    int nrampage = port[0x26] & 0x07; // 128 Ko = 8 banques de 16 Ko (0 à 7)
+    rombank = ram + (nrampage << 14);
+    romsys = rom->monitor + ((port[0x00] & 0x20) << 9) + 0x3000 - 0xf000;
+    return;
+  }
+
   if ((carflags & 4) == 0)
   {
     if (port[0x1d] & 0x10)
@@ -1228,9 +1240,16 @@ static void MputMo(unsigned short a, char c)
         // A7E4->A7E7 : Gate Mode Page Registers
         case 0xa7e4: if (rom->is_mo6) { port[0x24] = c & 0x01; } return;
         case 0xa7e5: if (rom->is_mo6) { port[0x25] = c; selectRamBankMo6(); } return;
+        case 0xa7e6: if (rom->is_mo6) { port[0x26] = c; selectRomBankMo6(); } return;
+        case 0xa7e7: if (rom->is_mo6) { port[0x27] = c; selectRamBankMo6(); } return;
       }
       return;
-    case 0xb: case 0xc: case 0xd: case 0xe:
+    case 0xb:
+      if (rom->is_mo6 && ((port[0x26] & 0x60) == 0x60)) { rombank[a - 0xb000 + 0x3000] = c; return; }
+      if ((carflags & 8) && (cartype == 0)) rombank[a] = c;
+      return;
+    case 0xc: case 0xd: case 0xe:
+      if (rom->is_mo6 && ((port[0x26] & 0x60) == 0x60)) { rombank[a - 0xc000 + 0x0000] = c; return; }
       if ((carflags & 8) && (cartype == 0)) rombank[a] = c;
       return;
     case 0xf: return;
@@ -1298,8 +1317,12 @@ static char MgetMo(unsigned short a)
              return(0);
       }
       return 0;
-    case 0xb: SwitchMemo5Bank(a); return rombank[a];
-    case 0xc: case 0xd: case 0xe: return rombank[a];
+    case 0xb:
+      if ((rom->is_mo6) && (port[0x26] & 0x20)) return rombank[a - 0xb000 + 0x3000];
+      SwitchMemo5Bank(a); return rombank[a];
+    case 0xc: case 0xd: case 0xe:
+      if ((rom->is_mo6) && (port[0x26] & 0x20)) return rombank[a - 0xc000 + 0x0000];
+      return rombank[a];
     case 0xf: return romsys[a];
     default: return ramuser[a];
  }

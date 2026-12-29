@@ -139,8 +139,16 @@ static void Decode320x4(void)
 {
   int i, c0, c1;
   pixel_fmt_t c;
-  c0 = pagevideo[currentvideomemory | 0x2000]; //color1
-  c1 = pagevideo[currentvideomemory++];        //color2
+  if (GetThomsonModel() == MO6 || GetThomsonModel() == PC128)
+  {
+    c0 = pagevideo[currentvideomemory];
+    c1 = pagevideo[currentvideomemory++ | 0x2000];
+  }
+  else
+  {
+    c0 = pagevideo[currentvideomemory | 0x2000]; //color1
+    c1 = pagevideo[currentvideomemory++];        //color2
+  }
   for(i = 7; i >= 0; i--)
   {
     c = *((pixel_fmt_t *)(pcolor + (((c0 << 1) >> i & 2) | (c1 >> i & 1))));
@@ -154,8 +162,16 @@ static void Decode320x4special(void)
 {
   int i, c0;
   pixel_fmt_t c;
-  c0 = pagevideo[currentvideomemory | 0x2000] << 8;
-  c0 |= pagevideo[currentvideomemory++] & 0xff;
+  if (GetThomsonModel() == MO6 || GetThomsonModel() == PC128)
+  {
+    c0 = (pagevideo[currentvideomemory] & 0xff) << 8;
+    c0 |= pagevideo[currentvideomemory++ | 0x2000] & 0xff;
+  }
+  else
+  {
+    c0 = pagevideo[currentvideomemory | 0x2000] << 8;
+    c0 |= pagevideo[currentvideomemory++] & 0xff;
+  }
   for(i = 14; i >= 0; i -= 2)
   {
     c = *((pixel_fmt_t *)(pcolor + (c0 >> i & 3)));
@@ -169,8 +185,16 @@ static void Decode160x16(void)
 {
   int i, c0;
   pixel_fmt_t c;
-  c0 = pagevideo[currentvideomemory | 0x2000] << 8;
-  c0 |= pagevideo[currentvideomemory++] & 0xff;
+  if (GetThomsonModel() == MO6 || GetThomsonModel() == PC128)
+  {
+    c0 = (pagevideo[currentvideomemory] & 0xff) << 8;
+    c0 |= pagevideo[currentvideomemory++ | 0x2000] & 0xff;
+  }
+  else
+  {
+    c0 = pagevideo[currentvideomemory | 0x2000] << 8;
+    c0 |= pagevideo[currentvideomemory++] & 0xff;
+  }
   for(i = 12; i >= 0; i -= 4)
   {
     c = *((pixel_fmt_t *)(pcolor + (c0 >> i & 0x0f)));
@@ -186,8 +210,16 @@ static void Decode640x2(void)
 {
   int i, c0;
   pixel_fmt_t c;
-  c0 = pagevideo[currentvideomemory | 0x2000] << 8;
-  c0 |= pagevideo[currentvideomemory++] & 0xff;
+  if (GetThomsonModel() == MO6 || GetThomsonModel() == PC128)
+  {
+    c0 = (pagevideo[currentvideomemory] & 0xff) << 8;
+    c0 |= pagevideo[currentvideomemory++ | 0x2000] & 0xff;
+  }
+  else
+  {
+    c0 = pagevideo[currentvideomemory | 0x2000] << 8;
+    c0 |= pagevideo[currentvideomemory++] & 0xff;
+  }
   for(i = 15; i >= 0; i--)
   {
     c = *((pixel_fmt_t *)(pcolor + (((c0 >> i) & 1) ? 1 : 0)));
