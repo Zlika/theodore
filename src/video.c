@@ -137,13 +137,16 @@ static void Decode320x16(void)
 // Decodage octet video mode bitmap4 320x200 4 couleurs //////////////////////
 static void Decode320x4(void)
 {
-  int i, c0, c1;
+  int i, c0, c1, idx;
   pixel_fmt_t c;
   c0 = pagevideo[currentvideomemory | 0x2000]; //color1
   c1 = pagevideo[currentvideomemory++];        //color2
   for(i = 7; i >= 0; i--)
   {
-    c = *((pixel_fmt_t *)(pcolor + (((c0 << 1) >> i & 2) | (c1 >> i & 1))));
+    idx = (((c0 << 1) >> i & 2) | (c1 >> i & 1));
+    if (GetThomsonModel() == TO9)
+      idx ^= 8;
+    c = *((pixel_fmt_t *)(pcolor + idx));
     *pcurrentpixel++ = c;
     *pcurrentpixel++ = c;
   }
@@ -152,13 +155,16 @@ static void Decode320x4(void)
 // Decodage octet video mode bitmap4 special 320x200 4 couleurs //////////////
 static void Decode320x4special(void)
 {
-  int i, c0;
+  int i, c0, idx;
   pixel_fmt_t c;
   c0 = pagevideo[currentvideomemory | 0x2000] << 8;
   c0 |= pagevideo[currentvideomemory++] & 0xff;
   for(i = 14; i >= 0; i -= 2)
   {
-    c = *((pixel_fmt_t *)(pcolor + (c0 >> i & 3)));
+    idx = (c0 >> i & 3);
+    if (GetThomsonModel() == TO9)
+      idx ^= 8;
+    c = *((pixel_fmt_t *)(pcolor + idx));
     *pcurrentpixel++ = c;
     *pcurrentpixel++ = c;
   }
@@ -167,13 +173,16 @@ static void Decode320x4special(void)
 // Decodage octet video mode bitmap16 160x200 16 couleurs ////////////////////
 static void Decode160x16(void)
 {
-  int i, c0;
+  int i, c0, idx;
   pixel_fmt_t c;
   c0 = pagevideo[currentvideomemory | 0x2000] << 8;
   c0 |= pagevideo[currentvideomemory++] & 0xff;
   for(i = 12; i >= 0; i -= 4)
   {
-    c = *((pixel_fmt_t *)(pcolor + (c0 >> i & 0x0f)));
+    idx = (c0 >> i & 0x0f);
+    if (GetThomsonModel() == TO9)
+      idx ^= 8;
+    c = *((pixel_fmt_t *)(pcolor + idx));
     *pcurrentpixel++ = c;
     *pcurrentpixel++ = c;
     *pcurrentpixel++ = c;
@@ -184,13 +193,28 @@ static void Decode160x16(void)
 // Decodage octet video mode 640x200 2 couleurs //////////////////////////////
 static void Decode640x2(void)
 {
-  int i, c0;
+  int i, c0, idx;
   pixel_fmt_t c;
   c0 = pagevideo[currentvideomemory | 0x2000] << 8;
   c0 |= pagevideo[currentvideomemory++] & 0xff;
   for(i = 15; i >= 0; i--)
   {
-    c = *((pixel_fmt_t *)(pcolor + (((c0 >> i) & 1) ? 1 : 0)));
+    idx = ((c0 >> i) & 1) ? 1 : 0;
+    if (GetThomsonModel() == TO9)
+    {
+      switch (idx)
+      {
+        case 1:
+          idx = 14;
+          break;
+        case 6:
+          idx = 9;
+          break;
+        default:
+          idx ^= 8;
+      }
+    }
+    c = *((pixel_fmt_t *)(pcolor + idx));
     *pcurrentpixel++ = c;
   }
 }

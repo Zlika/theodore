@@ -894,7 +894,7 @@ static void MputTo(unsigned short a, char c)
         case 0xe7da: Palettecolor(c); return;
         case 0xe7db: port[0x1b] = c & 0x1f; return;
         case 0xe7dc: selectVideomode(c); return;
-        case 0xe7dd: videopage_bordercolor(c); return;
+        case 0xe7dd: videopage_bordercolor((currentModel == TO9) ? c ^ 8 : c); return;
         case 0xe7e4: port[0x24] = c; return;
         case 0xe7e5: port[0x25] = c; selectRamBankTo(); return;
         case 0xe7e6: port[0x26] = c; selectRomBank(); return;
