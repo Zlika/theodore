@@ -10,7 +10,7 @@ Theodore - Thomson MO/TO emulator
 
 This is a [libretro](https://github.com/libretro) core for emulation of [Thomson computers](https://en.wikipedia.org/wiki/Thomson_computers). It is based on Daniel Coulom's [DCTO8D](http://dcto8.free.fr/), [DCTO9P](http://dcto9p.free.fr/) and [DCMO5](http://dcmo5.free.fr/) emulators, and supports the following models: TO7, TO7/70, TO8, TO8D, TO9, TO9+, MO5, MO6 and also the Olivetti Prodest PC128 (a rebranded MO6 for the Italian market).
 
-### How to install
+### :package: How to install
 
 This emulator is available on the following platforms:
 * RetroArch: [Install RetroArch](http://www.retroarch.com/?page=platforms), then start RetroArch and download the "theodore" core using the "Core Updater" feature.
@@ -20,10 +20,11 @@ This emulator is available on the following platforms:
 * [Batocera](https://batocera.org/)
 * [RetroPie](https://retropie.org.uk/)
 * [RetroBat](https://www.retrobat.ovh/)
+* [Steam](https://store.steampowered.com/app/1227442/RetroArch_Theodore/)
 
 It should be compatible with all the platforms supported by RetroArch (Android, Linux, MacOS, Raspberry Pi, Windows, Nintendo...).
 
-### How to compile
+### :building_construction: How to compile
 
 Clone the repository (including the src/libretro-common submodule):
 ```
@@ -43,6 +44,13 @@ To compile the Android version, you need the [Android NDK](https://developer.and
 cd jni
 ndk-build
 ```
+
+To install the core on the Steam version of RetroArch under Linux, after building the core, copy the core file and the info file using:
+```
+cp theodore_libretro.so ~/.local/share/Steam/steamapps/common/RetroArch/cores/
+wget -O ~/.local/share/Steam/steamapps/common/RetroArch/cores/theodore_libretro.info https://github.com/libretro/libretro-super/blob/master/dist/info/theodore_libretro.info
+```
+The core will then appear in the available cores.
 
 ### :video_game: Gamepad: mapping of the buttons
 
@@ -76,7 +84,7 @@ When the virtual keyboard is displayed, the following buttons on the gamepad can
 * Start: Shortcut to press the "Enter" key.
 * Y: Move the keyboard in the upper or lower part of the screen.
 
-### Keyboard: mapping of special keys
+### :keyboard: Keyboard: mapping of special keys
 
 | Thomson keyboard | PC keyboard |
 | ------------- | ------------- |

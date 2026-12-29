@@ -10,7 +10,7 @@ Theodore - Emulateur Thomson MO/TO
 
 Theodore est un "core" [libretro](https://github.com/libretro) émulant un ordinateur [Thomson](https://fr.wikipedia.org/wiki/Gamme_MOTO). Cet émulateur est dérivé des émulateurs [DCTO8D](http://dcto8.free.fr/), [DCTO9P](http://dcto9p.free.fr/) et [DCMO5](http://dcmo5.free.fr/) de Daniel Coulom, et supporte les modèles suivants: TO7, TO7/70, TO8, TO8D, TO9, TO9+, MO5, MO6 ainsi que l'Olivetti Prodest PC128 (un dérivé du MO6 pour le marché italien).
 
-### Instructions d'installation
+### :package: Instructions d'installation
 
 Cet émulateur est disponible sur les plateformes suivantes :
 * RetroArch : [Installer RetroArch](http://www.retroarch.com/?page=platforms), puis démarrer RetroArch et télécharger le core "theodore" via le "Core Updater".
@@ -20,10 +20,11 @@ Cet émulateur est disponible sur les plateformes suivantes :
 * [Batocera](https://batocera.org/)
 * [RetroPie](https://retropie.org.uk/)
 * [RetroBat](https://www.retrobat.ovh/index2.html)
+* [Steam](https://store.steampowered.com/app/1227442/RetroArch_Theodore/)
 
 Il devrait être compatible avec toutes les plateformes supportées par RetroArch (Android, Linux, MacOS, Raspberry Pi, Windows, Nintendo...).
 
-### Instructions de compilation
+### :building_construction: Instructions de compilation
 
 Cloner le dépôt (avec le sous-module src/libretro-common):
 ```
@@ -43,6 +44,13 @@ Pour compiler la version Android, le [NDK Android](https://developer.android.com
 cd jni
 ndk-build
 ```
+
+Pour installer le core sur la version Steam de RetroArch sous Linux, après avoir compilé le core, copier le fichier du core ainsi que le fichier info correspondant avec ces commandes :
+```
+cp theodore_libretro.so ~/.local/share/Steam/steamapps/common/RetroArch/cores/
+wget -O ~/.local/share/Steam/steamapps/common/RetroArch/cores/theodore_libretro.info https://github.com/libretro/libretro-super/blob/master/dist/info/theodore_libretro.info
+```
+Le core va ensuite apparaitre dans la liste des cores disponibles.
 
 ### :video_game: Correspondance des boutons de la manette
 
@@ -76,7 +84,7 @@ Quand le clavier virtuel est affiché, l'utilisation des boutons de la manette c
 * Start : Raccourci pour appuyer sur la touche "Entrée".
 * Y : Déplace le clavier virtuel en haut ou en bas de l'écran.
 
-### Correspondance des touches spéciales du clavier
+### :keyboard: Correspondance des touches spéciales du clavier
 
 | Clavier Thomson | Clavier PC |
 | ------------- | ------------- |
