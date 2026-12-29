@@ -50,5 +50,7 @@ void debugger_break(void);
 void debugger_set_break_on_illegal_opcode(bool enabled);
 /* Function to be called when an illegal opcode is executed. */
 void debugger_illegal_opcode(void);
+/* Cleans up the debugger resources (listening socket with the TCP backend). */
+void debugger_deinit(void);
 
 #endif

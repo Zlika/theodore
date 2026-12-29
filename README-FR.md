@@ -165,3 +165,19 @@ Depuis la ligne de commande, les commandes suivantes sont ensuite disponibles :
 * `write xxxx yy` (avec xxxx et yy des nombres hexadécimaux): écrit la valeur yy en mémoire à l'adresse xxxx.
 
 Une autre option de l'émulateur, "Break on illegal opcode", permet de passer automatiquement en mode pas-à-pas quand un opcode illégal est rencontré.
+
+Sur les plateformes où le core n'a pas de console attachée (e.g. Windows), le debugger peut plutôt échanger ses commandes et ses sorties avec un client TCP, en compilant l'émulateur avec l'option "DBG_TCP=1" (en plus de "DASM=1") :
+```
+make DASM=1 DBG_TCP=1
+```
+Le core attend alors les commandes sur `tcp://127.0.0.1:6809` : connectez-vous avec n'importe quel client TCP (e.g. `telnet 127.0.0.1 6809` ou netcat) et utilisez les mêmes commandes que ci-dessus.
+Quand le debugger a besoin d'une entrée utilisateur (mode pas-à-pas, points d'arrêt), l'émulateur se bloque jusqu'à ce qu'un client TCP soit connecté, de la même manière que la version console qui attend une commande sur l'entrée standard : cela permet de debugger dès les premières instructions exécutées. La demande de connexion est affichée sur la console avant toute sortie du debugger :
+```
+Theodore debugger waiting TCP connection on port 6809...
+```
+et les premières instructions sont ensuite affichées sur le client une fois celui-ci connecté. Si le client se déconnecte, l'émulateur attend à nouveau une connexion.
+Le port d'écoute est 6809 par défaut et peut être changé à la compilation avec l'option make "DBG_TCP_PORT", qui définit le symbole de compilation "THEODORE_DBG_TCP_PORT" :
+```
+make DASM=1 DBG_TCP=1 DBG_TCP_PORT=7000
+```
+Le debugger attend alors les connexions sur `tcp://127.0.0.1:7000`.

@@ -2,6 +2,12 @@
 DEBUG = 0
 # DASM=1 to enable theodore's disassembler/debugger
 DASM = 0
+# DBG_TCP=1 to use a TCP socket (127.0.0.1:6809) instead of the console
+# (stdin/stdout) for the debugger commands and outputs (requires DASM=1)
+DBG_TCP = 0
+# TCP port on which the debugger waits for clients when DBG_TCP=1
+# (default: 6809). Defines the THEODORE_DBG_TCP_PORT compilation symbol.
+DBG_TCP_PORT =
 # UNDOC_OPCODES=1 to enable theodore's emulation of undocumented 6809 opcodes
 UNDOC_OPCODES = 0
 GIT_VERSION := "$(shell git describe --dirty --always --tags)"
@@ -760,6 +766,22 @@ endif
 ifeq ($(DASM), 1)
 	CFLAGS += -DTHEODORE_DASM
 	CXXFLAGS += -DTHEODORE_DASM
+endif
+# Enable TCP backend for the disassembler/debugger (requires DASM=1)
+ifeq ($(DBG_TCP), 1)
+ifeq ($(DASM), 1)
+	CFLAGS += -DTHEODORE_DBG_TCP
+	CXXFLAGS += -DTHEODORE_DBG_TCP
+ifneq ($(DBG_TCP_PORT),)
+	CFLAGS += -DTHEODORE_DBG_TCP_PORT=$(DBG_TCP_PORT)
+	CXXFLAGS += -DTHEODORE_DBG_TCP_PORT=$(DBG_TCP_PORT)
+endif
+ifeq ($(platform), win)
+	LIBS += -lws2_32
+else ifneq (,$(findstring windows_msvc,$(platform)))
+	LIBS += ws2_32.lib
+endif
+endif
 endif
 # Enable emulation of undocumented opcodes
 ifeq ($(UNDOC_OPCODES), 1)
