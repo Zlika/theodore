@@ -209,6 +209,11 @@ void SetThomsonModel(ThomsonModel model)
 {
   if (model != currentModel)
   {
+    if ((currentModel == TO7) || (currentModel == TO7_70))
+    {
+        // Remove BASIC cartridge
+        carflags = 0;
+    }
     switch (model)
     {
       case TO8:

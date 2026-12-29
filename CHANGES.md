@@ -14,6 +14,7 @@ Bug fixes
 * Update ROM patches based on dcmoto.
 * Fix DK.STA return value when there is no floppy disk in the drive.
 * Fix write in register $E7D8 (floppy disk controler: selection of drive, side and density).
+* Remove BASIC cartridge when switching from TO7(-70) to another model.
 
 Build infrastructure
 --------------------
