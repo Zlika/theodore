@@ -69,9 +69,9 @@ jobs:
     - name: Get Information Variables
       id: core
       run: |
-        echo "::set-output name=info::$(echo theodore)"
-        echo "::set-output name=platform::$(echo ps2)"
-        echo "::set-output name=sha8::$(echo ${GITHUB_SHA} | cut -c1-8)"
+        echo "info=theodore" >> $GITHUB_OUTPUT
+        echo "platform=ps2" >> $GITHUB_OUTPUT
+        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
     - name: Compile project
       run: make platform=${{ steps.core.outputs.platform }} clean all
@@ -94,9 +94,9 @@ jobs:
     - name: Get Information Variables
       id: core
       run: |
-        echo "::set-output name=info::$(echo theodore)"
-        echo "::set-output name=platform::$(echo psp1)"
-        echo "::set-output name=sha8::$(echo ${GITHUB_SHA} | cut -c1-8)"
+        echo "info=theodore" >> $GITHUB_OUTPUT
+        echo "platform=psp1" >> $GITHUB_OUTPUT
+        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
     - name: Compile project
       run: make platform=${{ steps.core.outputs.platform }} clean all
@@ -119,9 +119,9 @@ jobs:
     - name: Get Information Variables
       id: core
       run: |
-        echo "::set-output name=info::$(echo theodore)"
-        echo "::set-output name=platform::$(echo libnx)"
-        echo "::set-output name=sha8::$(echo ${GITHUB_SHA} | cut -c1-8)"
+        echo "info=theodore" >> $GITHUB_OUTPUT
+        echo "platform=libnx" >> $GITHUB_OUTPUT
+        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
     - name: Compile project
       run: make platform=${{ steps.core.outputs.platform }} clean all
