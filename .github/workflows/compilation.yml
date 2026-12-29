@@ -71,7 +71,7 @@ jobs:
       run: |
         echo "info=theodore" >> $GITHUB_OUTPUT
         echo "platform=ps2" >> $GITHUB_OUTPUT
-        echo "sha8=${GITHUB_SHA:0:8}" >> $GITHUB_OUTPUT
+        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
     - name: Compile project
       run: make platform=${{ steps.core.outputs.platform }} clean all
@@ -96,7 +96,7 @@ jobs:
       run: |
         echo "info=theodore" >> $GITHUB_OUTPUT
         echo "platform=psp1" >> $GITHUB_OUTPUT
-        echo "sha8=${GITHUB_SHA:0:8}" >> $GITHUB_OUTPUT
+        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
     - name: Compile project
       run: make platform=${{ steps.core.outputs.platform }} clean all
@@ -121,7 +121,7 @@ jobs:
       run: |
         echo "info=theodore" >> $GITHUB_OUTPUT
         echo "platform=libnx" >> $GITHUB_OUTPUT
-        echo "sha8=${GITHUB_SHA:0:8}" >> $GITHUB_OUTPUT
+        echo "sha8=$(echo ${GITHUB_SHA} | cut -c1-8)" >> $GITHUB_OUTPUT
 
     - name: Compile project
       run: make platform=${{ steps.core.outputs.platform }} clean all
