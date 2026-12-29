@@ -72,8 +72,8 @@ A partir de la version 3.2, Theodore inclut une base de données interne de jeux
 **Fonctionnalité de clavier virtuel :** Le bouton Select permet d'afficher ou faire disparaitre le clavier virtuel. Le niveau de transparence du clavier peut être réglé dans les options du core.
 Quand le clavier virtuel est affiché, l'utilisation des boutons de la manette change :
 * Droite/Gauche/Haut/Bas : Déplacement au sein du clavier virtuel.
-* B : Appuie sur la touche ayant le focus.
-* B (appuie long) : Maintien permanent de la touche (ou relâchement si elle était déjà maintenue). Jusqu'à 3 touches peuvent être maintenues. La disparition du clavier virtuel relâche toutes les touches maintenues.
+* B : Appuie sur la touche ayant le focus. Si le bouton est maintenu, la touche se répète automatiquement.
+* A : Maintien permanent de la touche (ou relâchement si elle était déjà maintenue). Jusqu'à 3 touches peuvent être maintenues. La disparition du clavier virtuel relâche toutes les touches maintenues.
 * Start : Raccourci pour appuyer sur la touche "Entrée".
 * Y : Déplace le clavier virtuel en haut ou en bas de l'écran.
 
