@@ -72,8 +72,8 @@ Starting from version 3.2, Theodore includes an internal database of games with 
 **Virtual keyboard feature:** Use Select button to show/hide the virtual keyboard. The transparency level of the virtual keyboard can be set in the core's options.
 When the virtual keyboard is displayed, the following buttons on the gamepad can be used:
 * Right/Left/Up/Down: Change focused key on the keyboard.
-* B: Press the focused key.
-* B (long press): Make the key "sticky" (or release it if it was already sticky). Up to 3 keys can be made sticky. All sticky keys are released when the virtual keyboard is hidden.
+* B: Press the focused key. Hold the button to repeat the key automatically.
+* A: Make the key "sticky" (or release it if it was already sticky). Up to 3 keys can be made sticky. All sticky keys are released when the virtual keyboard is hidden.
 * Start: Shortcut to press the "Enter" key.
 * Y: Move the keyboard in the upper or lower part of the screen.
 

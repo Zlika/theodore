@@ -61,9 +61,9 @@ void linearFree(void* mem);
 // Autorun: Number of frames to wait before simulating
 // the key stroke to start the program
 #define AUTORUN_DELAY     70
-// Virtual keyboard: Number of frames to wait when B button is pushed
-// to make the key sticky
-#define VKB_STICKY_KEY_DELAY 25
+// Virtual keyboard: Number of frames to wait before repeating a key
+// while the B button is held
+#define VKB_KEY_REPEAT_DELAY 25
 
 retro_log_printf_t log_cb = NULL;
 static retro_environment_t environ_cb = NULL;
@@ -184,6 +184,7 @@ void retro_init(void)
         { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_DOWN,  "Down" },
         { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_RIGHT, "Right" },
         { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B,     "Fire" },
+        { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A,     "Sticky Virtual Keyboard Key" },
         { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_SELECT,"Show/Hide Virtual Keyboard" },
         { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_START, "Start Program" },
         { 0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_Y,     "Move Virtual Keyboard" },
@@ -303,7 +304,7 @@ static void pointerToScreenCoordinates(int *x, int *y)
 static void update_input_virtual_keyboard()
 {
   bool select, start;
-  bool b, y;
+  bool a, b, y;
   bool left, right, up, down;
   bool click;
   
@@ -317,6 +318,7 @@ static void update_input_virtual_keyboard()
   down = input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_DOWN);
   left = input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_LEFT);
   right = input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_RIGHT);
+  a = input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_A);
   b = input_state_cb(0, RETRO_DEVICE_JOYPAD, 0, RETRO_DEVICE_ID_JOYPAD_B);
   click = input_state_cb(MAX_CONTROLLERS, RETRO_DEVICE_POINTER, 0, RETRO_DEVICE_ID_POINTER_PRESSED);
 
@@ -387,36 +389,23 @@ static void update_input_virtual_keyboard()
         keyboard(vkb_get_current_key_scancode(), b);
       }
     }
-    // Press and hold key
+    // Toggle sticky key with A
+    if (a && !last_btn_state.a)
+    {
+      int scancode = vkb_get_current_key_scancode();
+      bool was_sticky = vkb_is_key_sticky(scancode);
+      if (vkb_make_current_key_sticky())
+      {
+        keyboard(scancode, !was_sticky);
+      }
+    }
+    // Repeat key while B is held
     if (b && last_btn_state.b)
     {
       last_btn_state.frames_since_b_pressed += 1;
-      if (last_btn_state.frames_since_b_pressed == VKB_STICKY_KEY_DELAY)
+      if (last_btn_state.frames_since_b_pressed >= VKB_KEY_REPEAT_DELAY)
       {
-        int scancodes_prev[VKB_MAX_STICKY_KEYS];
-        vkb_get_current_sticky_keys_scancode(scancodes_prev);
-        if (vkb_make_current_key_sticky())
-        {
-          int scancodes[VKB_MAX_STICKY_KEYS];
-          int i;
-          vkb_get_current_sticky_keys_scancode(scancodes);
-          for (i = 0; i < VKB_MAX_STICKY_KEYS; i++)
-          {
-            if (scancodes_prev[i] != scancodes[i])
-            {
-              // Key held
-              if (scancodes[i] != -1)
-              {
-                keyboard(scancodes[i], true);
-              }
-              // Key released
-              else
-              {
-                keyboard(scancodes_prev[i], false);
-              }
-            }
-          }
-        }
+        keyboard(vkb_get_current_key_scancode(), true);
       }
     }
     if (!b)
@@ -449,6 +438,7 @@ static void update_input_virtual_keyboard()
   last_btn_state.select = select;
   last_btn_state.start = start;
   last_btn_state.y = y;
+  last_btn_state.a = a;
   last_btn_state.b = b;
   last_btn_state.left = left;
   last_btn_state.right = right;
