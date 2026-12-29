@@ -263,8 +263,9 @@ ThomsonModel GetThomsonModel(void)
 void keyboard(int scancode, bool down)
 {
   int i;
-  // Filter false key down events when the key was already down
-  if (down && !touche[scancode]) return;
+  // Forward repeated key down events to generate auto-repeat on TO8/TO9.
+  // Only filter them for Caps Lock, which toggles on each event.
+  if (down && !touche[scancode] && scancode == 0x50) return;
   touche[scancode] = down ? 0x00 : 0x80;
   if ((rom->is_mo) || (currentModel == TO7) || (currentModel == TO7_70))
   {
