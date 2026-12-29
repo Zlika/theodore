@@ -232,6 +232,9 @@ void retro_init(void)
 
 void retro_deinit(void)
 {
+#ifdef THEODORE_DASM
+  debugger_deinit();
+#endif
   if (video_buffer)
   {
 #ifdef _3DS

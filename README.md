@@ -165,3 +165,19 @@ From the command-line, the following commands are then available:
 * `write xxxx yy` (with xxxx and yy hexadecimal numbers): write the value yy at memory address xxxx.
 
 Another core's option, "Break on illegal opcode", allows to break and enter step-by-step debugging when an illegal opcode is met.
+
+On platforms where the core has no console attached (e.g. Windows), the debugger can instead exchange its commands and outputs with a TCP client, by compiling the core with the "DBG_TCP=1" option (in addition to "DASM=1"):
+```
+make DASM=1 DBG_TCP=1
+```
+The core then waits for commands on `tcp://127.0.0.1:6809`: connect with any TCP client (e.g. `telnet 127.0.0.1 6809` or netcat) and use the same commands as above.
+When the debugger needs user input (step-by-step mode, breakpoints), the emulator blocks until a TCP client is connected, similarly to the console version which waits for a command on the standard input: this allows to debug from the very first executed instructions. The connection request is shown on the console before any debugger output,
+```
+Theodore debugger waiting TCP connection on port 6809...
+```
+and the first instructions are then displayed on the client once it is connected. If the client disconnects, the emulator waits for a new connection again.
+The listening port defaults to 6809 and can be changed at compile time with the "DBG_TCP_PORT" make option, which defines the "THEODORE_DBG_TCP_PORT" compilation symbol:
+```
+make DASM=1 DBG_TCP=1 DBG_TCP_PORT=7000
+```
+The debugger then waits for connections on `tcp://127.0.0.1:7000`.

@@ -23,6 +23,19 @@ SOURCES_C += $(CORE_DIR)/src/vkeyb/vkeyb.c
 SOURCES_C += $(CORE_DIR)/src/vkeyb/vkeyb_config.c
 SOURCES_C += $(CORE_DIR)/src/vkeyb/vkeyb_layout.c
 
+# TCP backend of the disassembler/debugger (DBG_TCP=1, requires DASM=1):
+# relies on the libretro-common network abstraction layer.
+ifeq ($(DBG_TCP), 1)
+ifeq ($(DASM), 1)
+SOURCES_C += $(LIBRETRO_COMM_DIR)/net/net_socket.c
+SOURCES_C += $(LIBRETRO_COMM_DIR)/net/net_compat.c
+SOURCES_C += $(LIBRETRO_COMM_DIR)/features/features_cpu.c
+ifeq ($(STATIC_LINKING), 1)
+SOURCES_C += $(LIBRETRO_COMM_DIR)/compat/compat_strl.c
+endif
+endif
+endif
+
 ifneq ($(STATIC_LINKING), 1)
     SOURCES_C += $(LIBRETRO_COMM_DIR)/compat/compat_posix_string.c
     SOURCES_C += $(LIBRETRO_COMM_DIR)/compat/compat_strcasestr.c
