@@ -6,7 +6,6 @@ Theodore - Thomson MO/TO emulator
 
 [![CI](https://github.com/Zlika/theodore/actions/workflows/compilation.yml/badge.svg)](https://github.com/Zlika/theodore/actions/workflows/compilation.yml)
 [![Libretro Build Status](https://img.shields.io/gitlab/pipeline-status/libretro/theodore?gitlab_url=https%3A%2F%2Fgit.libretro.com&branch=master&logo=gitlab)](https://git.libretro.com/libretro/theodore/-/pipelines)
-[![Coverity Scan Build Status](https://scan.coverity.com/projects/15677/badge.svg)](https://scan.coverity.com/projects/zlika-theodore)
 [![GitHub tag](https://img.shields.io/github/tag/Zlika/theodore.svg)](https://github.com/Zlika/theodore/releases)
 
 This is a [libretro](https://github.com/libretro) core for emulation of [Thomson computers](https://en.wikipedia.org/wiki/Thomson_computers). It is based on Daniel Coulom's [DCTO8D](http://dcto8.free.fr/), [DCTO9P](http://dcto9p.free.fr/) and [DCMO5](http://dcmo5.free.fr/) emulators, and supports the following models: TO7, TO7/70, TO8, TO8D, TO9, TO9+, MO5, MO6 and also the Olivetti Prodest PC128 (a rebranded MO6 for the Italian market).
