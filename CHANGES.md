@@ -8,7 +8,7 @@ Features
 
 Bug fixes
 --------
-* Fix keyboard auto-repeat on TO models.
+* [#54](https://github.com/Zlika/theodore/pull/54): Fix keyboard auto-repeat on TO models.
 * [#32](https://github.com/Zlika/theodore/issues/32): Fix wrong 6846 timer IRQ frequency (raster effects were scrolling and sound frequency was wrong).
 * [#40](https://github.com/Zlika/theodore/issues/40): Fix running game 'La Geste d'Artillac' (clear Carry bit of CC register on read/write sector success + update ROM patches based on dcmoto).
 * Fix clear Carry bit of CC register on read/write sector success.
