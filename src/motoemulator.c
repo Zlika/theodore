@@ -477,8 +477,29 @@ static void selectRomBankMo5(void)
   }
 }
 
+// MO6: is the cartridge space (0xb000-0xefff) covered by RAM?
+// (bit D6 of a7e7 = cartridge space managed by register a7e6,
+//  bit D5 of a7e6 = cartridge space covered by RAM)
+static int isMo6CartridgeRam(void)
+{
+  return rom->is_mo6 && (port[0x27] & 0x40) && (port[0x26] & 0x20);
+}
+
+// MO6: offset of an address of the cartridge space inside its 16K RAM page.
+// The 4K blocks are not in the same order as in the data space (0x6000-0x9fff):
+// b000 <-> 7000, c000 <-> 8000, d000 <-> 9000, e000 <-> 6000
+static int mo6CartridgeRamOffset(unsigned short a)
+{
+  return (a & 0x3fff) ^ 0x2000;
+}
+
 static void selectRomBankMo6(void)
 {
+  if (isMo6CartridgeRam())
+  {
+    rombank = ram + ((port[0x26] & 0x1f) << 14);
+    return;
+  }
   if ((carflags & 4) == 0)
   {
     if (port[0x1d] & 0x10)
@@ -625,6 +646,8 @@ void Initprog(void)
     selectVideoRam = selectVideoRamMo6;
     selectRomBank = selectRomBankMo6;
     port[0x25] = 0x02; // RAM bank 0 selected
+    port[0x26] = 0;    // cartridge space not covered by RAM
+    port[0x27] = 0;    // cartridge space managed by a7cb
     selectRamBankMo6();
   }
   else if ((currentModel == TO7) || (currentModel == TO7_70))
@@ -1228,9 +1251,17 @@ static void MputMo(unsigned short a, char c)
         // A7E4->A7E7 : Gate Mode Page Registers
         case 0xa7e4: if (rom->is_mo6) { port[0x24] = c & 0x01; } return;
         case 0xa7e5: if (rom->is_mo6) { port[0x25] = c; selectRamBankMo6(); } return;
+        case 0xa7e6: if (rom->is_mo6) { port[0x26] = c; selectRomBankMo6(); } return;
+        case 0xa7e7: if (rom->is_mo6) { port[0x27] = c; selectRomBankMo6(); } return;
       }
       return;
     case 0xb: case 0xc: case 0xd: case 0xe:
+      if (isMo6CartridgeRam())
+      {
+        // bit D6 of a7e6 = write enable
+        if (port[0x26] & 0x40) rombank[mo6CartridgeRamOffset(a)] = c;
+        return;
+      }
       if ((carflags & 8) && (cartype == 0)) rombank[a] = c;
       return;
     case 0xf: return;
@@ -1298,8 +1329,10 @@ static char MgetMo(unsigned short a)
              return(0);
       }
       return 0;
-    case 0xb: SwitchMemo5Bank(a); return rombank[a];
-    case 0xc: case 0xd: case 0xe: return rombank[a];
+    case 0xb: case 0xc: case 0xd: case 0xe:
+      if (isMo6CartridgeRam()) return rombank[mo6CartridgeRamOffset(a)];
+      if (a < 0xc000) SwitchMemo5Bank(a);
+      return rombank[a];
     case 0xf: return romsys[a];
     default: return ramuser[a];
  }
