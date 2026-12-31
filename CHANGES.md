@@ -8,6 +8,7 @@ Features
 
 Bug fixes
 --------
+* Fix autostart of the MO6 tape version of NyanCat (BASIC 128 uses the floppy disk drive by default).
 * [#61](https://github.com/Zlika/theodore/pull/61): Fix MO6 emulation when RAM is mapped in the cartridge space (thanks [@fgirault](https://github.com/fgirault)).
 * [#59](https://github.com/Zlika/theodore/pull/59): Fix TO9 graphic modes (thanks [@OlivierP-To8](https://github.com/OlivierP-To8)).
 * [#39](https://github.com/Zlika/theodore/issues/39): Fix virtual keyboard auto-repeat and change the gamepad button to enable sticky keys.
