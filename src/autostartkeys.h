@@ -295,6 +295,50 @@ static const Key SPECIFIC_AUTOSTART_TO9_LOADM[] =
   {RETROK_SEMICOLON, true}, {RETROK_SEMICOLON, false}, {RETROK_RETURN, true}, {RETROK_RETURN, false},
   {RETROK_UNKNOWN, false} };
 
+/* Key strokes to start a tape (MO6) with: 1 + DEVICE"CASS: + RUN"
+ * (BASIC 128 uses the floppy disk drive by default) */
+static const Key SPECIFIC_AUTOSTART_MO6_DEVICECASS_KEYS[] =
+{ {RETROK_1, true}, {RETROK_1, true}, {RETROK_1, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_d, true}, {RETROK_d, false}, {RETROK_e, true}, {RETROK_e, false},
+  {RETROK_v, true}, {RETROK_v, false}, {RETROK_i, true}, {RETROK_i, false},
+  {RETROK_c, true}, {RETROK_c, false}, {RETROK_e, true}, {RETROK_e, false},
+  {RETROK_LSHIFT, true}, {RETROK_3, true}, {RETROK_3, false}, {RETROK_LSHIFT, false},
+  {RETROK_c, true}, {RETROK_c, false}, {RETROK_q, true}, {RETROK_q, false},
+  {RETROK_s, true}, {RETROK_s, false}, {RETROK_s, true}, {RETROK_s, false},
+  {RETROK_PERIOD, true}, {RETROK_PERIOD, false}, {RETROK_RETURN, true}, {RETROK_RETURN, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_r, true}, {RETROK_r, false}, {RETROK_u, true}, {RETROK_u, false},
+  {RETROK_n, true}, {RETROK_n, false},
+  {RETROK_LSHIFT, true}, {RETROK_3, true}, {RETROK_3, false}, {RETROK_LSHIFT, false},
+  {RETROK_RETURN, true}, {RETROK_RETURN, false},
+  {RETROK_UNKNOWN, false} };
+
+/* Key strokes to start a tape (PC128) with: 1 + DEVICE"CASS: + RUN"
+ * (BASIC 128 uses the floppy disk drive by default) */
+static const Key SPECIFIC_AUTOSTART_PC128_DEVICECASS_KEYS[] =
+{ {RETROK_1, true}, {RETROK_1, true}, {RETROK_1, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_d, true}, {RETROK_d, false}, {RETROK_e, true}, {RETROK_e, false},
+  {RETROK_v, true}, {RETROK_v, false}, {RETROK_i, true}, {RETROK_i, false},
+  {RETROK_c, true}, {RETROK_c, false}, {RETROK_e, true}, {RETROK_e, false},
+  {RETROK_LSHIFT, true}, {RETROK_2, true}, {RETROK_2, false}, {RETROK_LSHIFT, false},
+  {RETROK_c, true}, {RETROK_c, false}, {RETROK_a, true}, {RETROK_a, false},
+  {RETROK_s, true}, {RETROK_s, false}, {RETROK_s, true}, {RETROK_s, false},
+  {RETROK_LSHIFT, true}, {RETROK_PERIOD, true}, {RETROK_PERIOD, false}, {RETROK_LSHIFT, false}, {RETROK_RETURN, true}, {RETROK_RETURN, false},
+  {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false}, {RETROK_LSHIFT, true}, {RETROK_LSHIFT, false},
+  {RETROK_r, true}, {RETROK_r, false}, {RETROK_u, true}, {RETROK_u, false},
+  {RETROK_n, true}, {RETROK_n, false},
+  {RETROK_LSHIFT, true}, {RETROK_2, true}, {RETROK_2, false}, {RETROK_LSHIFT, false},
+  {RETROK_RETURN, true}, {RETROK_RETURN, false},
+  {RETROK_UNKNOWN, false} };
+
 static const SpecificStartKeys SPECIFIC_START_KEYS_TABLE[] =
 {
     // 20000-avant-jc_mo6to8.fd
@@ -329,6 +373,11 @@ static const SpecificStartKeys SPECIFIC_START_KEYS_TABLE[] =
     // sortileges_to9.k7
     { { 0xb9, 0x7e, 0xc8, 0x89, 0xc3, 0x5e, 0xb9, 0xed, 0xcc, 0xd7, 0x6a, 0xae, 0x3f, 0x09, 0x16, 0xe1 },
       TO9, SPECIFIC_AUTOSTART_TO9_LOADM },
+    // NyanCatMO6.k7
+    { { 0xe6, 0x94, 0x98, 0xd2, 0xc0, 0xbe, 0x5d, 0xe0, 0x77, 0x45, 0x92, 0xfb, 0x97, 0x8f, 0xb5, 0xc8 },
+      MO6, SPECIFIC_AUTOSTART_MO6_DEVICECASS_KEYS },
+    { { 0xe6, 0x94, 0x98, 0xd2, 0xc0, 0xbe, 0x5d, 0xe0, 0x77, 0x45, 0x92, 0xfb, 0x97, 0x8f, 0xb5, 0xc8 },
+      PC128, SPECIFIC_AUTOSTART_PC128_DEVICECASS_KEYS },
     // End of table
     { { 0 }, TO8, NULL }
 };
