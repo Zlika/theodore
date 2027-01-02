@@ -2,19 +2,19 @@ Next version
 ===========
 Features
 --------
-* Add support for swapping media (floppy disks, tapes, cartridges) at runtime through the libretro disk control interface. Multi-disk / multi-tape games can be loaded with m3u playlists.
+* [#52](https://github.com/Zlika/theodore/pull/52): Add support for swapping media (floppy disks, tapes, cartridges) at runtime through the libretro disk control interface. Multi-disk / multi-tape games can be loaded with m3u playlists.
 * [#38](https://github.com/Zlika/theodore/issues/38): Add support for games needing several media types at the same time (e.g. a Memo7 cartridge plus a tape): the machine now has one slot per media type and an m3u playlist can mix cartridge, tape and floppy files.
 * [#49](https://github.com/Zlika/theodore/pull/49) Use libretro VFS (Virtual File System) interface for file access to be compatible with Android SAF (Storage Access Framework).
 
 Bug fixes
 --------
-* Fix autostart of the MO6 tape version of NyanCat (BASIC 128 uses the floppy disk drive by default).
+* [#62](https://github.com/Zlika/theodore/pull/61): Fix autostart of the MO6 tape version of NyanCat (BASIC 128 uses the floppy disk drive by default) (thanks [@fgirault](https://github.com/fgirault)).
 * [#61](https://github.com/Zlika/theodore/pull/61): Fix MO6 emulation when RAM is mapped in the cartridge space (thanks [@fgirault](https://github.com/fgirault)).
 * [#59](https://github.com/Zlika/theodore/pull/59): Fix TO9 graphic modes (thanks [@OlivierP-To8](https://github.com/OlivierP-To8)).
-* [#39](https://github.com/Zlika/theodore/issues/39): Fix virtual keyboard auto-repeat and change the gamepad button to enable sticky keys.
 * [#54](https://github.com/Zlika/theodore/pull/54): Fix keyboard auto-repeat on TO models.
-* [#32](https://github.com/Zlika/theodore/issues/32): Fix wrong 6846 timer IRQ frequency (raster effects were scrolling and sound frequency was wrong).
 * [#40](https://github.com/Zlika/theodore/issues/40): Fix running game 'La Geste d'Artillac' (clear Carry bit of CC register on read/write sector success + update ROM patches based on dcmoto).
+* [#39](https://github.com/Zlika/theodore/issues/39): Fix virtual keyboard auto-repeat and change the gamepad button to enable sticky keys.
+* [#32](https://github.com/Zlika/theodore/issues/32): Fix wrong 6846 timer IRQ frequency (raster effects were scrolling and sound frequency was wrong).
 * Fix clear Carry bit of CC register on read/write sector success.
 * Update ROM patches based on dcmoto.
 * Fix DK.STA return value when there is no floppy disk in the drive.
